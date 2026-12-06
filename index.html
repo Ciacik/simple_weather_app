@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-clear">
+  <div id="sky-scene" class="sky-scene" aria-hidden="true">
+    <div class="sun-orb"></div>
+    <div class="moon-orb"></div>
+    <div class="clouds-layer">
+      <span class="cloud cloud-1"></span>
+      <span class="cloud cloud-2"></span>
+      <span class="cloud cloud-3"></span>
+    </div>
+    <div class="fog-layer">
+      <span class="fog-band fog-1"></span>
+      <span class="fog-band fog-2"></span>
+    </div>
+    <canvas id="weather-canvas"></canvas>
+    <div id="lightning-flash" class="lightning-flash"></div>
+  </div>
+
+  <div class="page-wrapper">
+    <main class="card">
+      <header class="card-header">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>Cuaca</h1>
+        </div>
+
+        <div id="unit-toggle" class="unit-toggle" role="group" aria-label="Pilih satuan suhu">
+          <button type="button" class="unit-option active" data-unit="C">°C</button>
+          <button type="button" class="unit-option" data-unit="F">°F</button>
+        </div>
+      </header>
+
+      <div class="bento-grid">
+        <div class="bento-left">
+          <form id="weather-form">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                type="text"
+                id="city-input"
+                placeholder="Cari kota..."
+                autocomplete="off"
+                required
+              >
+              <ul id="suggestions-list" class="suggestions-list hidden"></ul>
+            </div>
+
+            <button type="button" id="location-btn" class="location-btn" title="Gunakan Lokasi Saya" aria-label="Gunakan Lokasi Saya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="2" x2="5" y1="12" y2="12"></line>
+                <line x1="19" x2="22" y1="12" y2="12"></line>
+                <line x1="12" x2="12" y1="2" y2="5"></line>
+                <line x1="12" x2="12" y1="19" y2="22"></line>
+                <circle cx="12" cy="12" r="7"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+              </svg>
+            </button>
+
+            <button type="submit" class="search-btn">Cari</button>
+          </form>
+
+          <div id="recent-section" class="recent-section hidden">
+            <div class="recent-header">
+              <span>Riwayat</span>
+              <button type="button" id="clear-recent-btn" class="clear-recent-btn">Hapus semua</button>
+            </div>
+            <div id="recent-list" class="recent-list"></div>
+          </div>
+
+          <div id="status-message" class="status"></div>
+
+          <section id="weather-result-primary" class="weather-result-primary hidden">
+            <div class="hero-weather">
+              <div class="hero-left">
+                <h2 id="city-name"></h2>
+                <div class="condition-row">
+                  <span id="weather-icon" class="hero-icon" aria-hidden="true"></span>
+                  <p id="weather-desc" class="desc"></p>
+                </div>
+                <p id="temp-range" class="temp-range"></p>
+              </div>
+              <p id="temperature" class="temp"></p>
+            </div>
+
+            <div class="weather-details">
+              <div class="detail-item">
+                <span class="detail-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"></path>
+                  </svg>
+                  Terasa
+                </span>
+                <span id="feels-like" class="detail-value"></span>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"></path>
+                    <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"></path>
+                  </svg>
+                  Kelembapan
+                </span>
+                <span id="humidity" class="detail-value"></span>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"></path>
+                    <path d="M9.6 4.6A2 2 0 1 1 11 8H2"></path>
+                    <path d="M12.6 19.4A2 2 0 1 0 14 16H2"></path>
+                  </svg>
+                  Angin
+                </span>
+                <span id="wind-speed" class="detail-value"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="weather-result-secondary" class="bento-right hidden">
+          <section class="panel-box hourly-section">
+            <div class="hourly-header">
+              <h3 class="forecast-title">Prakiraan 24 Jam</h3>
+              <div class="hourly-controls">
+                <button type="button" id="hourly-prev" class="hourly-nav" aria-label="Geser ke kiri" title="Geser kiri">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"></path>
+                  </svg>
+                </button>
+                <button type="button" id="hourly-next" class="hourly-nav" aria-label="Geser ke kanan" title="Geser kanan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="hourly-list" class="hourly-list"></div>
+          </section>
+
+          <section class="panel-box forecast-section">
+            <h3 class="forecast-title">Prakiraan 5 Hari</h3>
+            <div id="forecast-list" class="forecast-list"></div>
+          </section>
+        </div>
+
+        <section class="panel-box effect-preview" aria-label="Pratinjau efek cuaca">
+          <div class="preview-header">
+            <h3 class="forecast-title">Tes Efek Langit</h3>
+            <span id="active-effect-label" class="preview-active-label">Cerah</span>
+          </div>
+          <div class="preview-buttons">
+            <button type="button" class="preview-btn" data-theme="theme-clear" data-label="Cerah" title="Cerah" aria-label="Efek Cerah">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2"></path><path d="M12 20v2"></path>
+                <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+                <path d="M2 12h2"></path><path d="M20 12h2"></path>
+                <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+              </svg>
+            </button>
+            <button type="button" class="preview-btn" data-theme="theme-cloudy" data-label="Berawan" title="Berawan" aria-label="Efek Berawan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+              </svg>
+            </button>
+            <button type="button" class="preview-btn" data-theme="theme-fog" data-label="Berkabut" title="Berkabut" aria-label="Efek Berkabut">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+                <path d="M16 17H7" opacity="0.7"></path><path d="M17 21H9" opacity="0.55"></path>
+              </svg>
+            </button>
+            <button type="button" class="preview-btn" data-theme="theme-rain" data-label="Hujan" title="Hujan" aria-label="Efek Hujan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+                <path d="M16 14v6" stroke="#60a5fa"></path><path d="M8 14v6" stroke="#60a5fa"></path><path d="M12 16v6" stroke="#60a5fa"></path>
+              </svg>
+            </button>
+            <button type="button" class="preview-btn" data-theme="theme-storm" data-label="Badai Petir" title="Badai Petir" aria-label="Efek Badai Petir">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"></path>
+                <path d="m13 12-3 5h4l-3 5" stroke="#fbbf24"></path>
+              </svg>
+            </button>
+            <button type="button" class="preview-btn" data-theme="theme-snow" data-label="Salju" title="Salju" aria-label="Efek Salju">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+                <path d="M8 15h.01" stroke="#60a5fa" stroke-width="2.6"></path><path d="M8 19h.01" stroke="#60a5fa" stroke-width="2.6"></path>
+                <path d="M12 17h.01" stroke="#60a5fa" stroke-width="2.6"></path><path d="M12 21h.01" stroke="#60a5fa" stroke-width="2.6"></path>
+                <path d="M16 15h.01" stroke="#60a5fa" stroke-width="2.6"></path><path d="M16 19h.01" stroke="#60a5fa" stroke-width="2.6"></path>
+              </svg>
+            </button>
+            <button type="button" class="preview-btn" data-theme="theme-night" data-label="Malam Cerah" title="Malam Cerah" aria-label="Efek Malam Cerah">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
